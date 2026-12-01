@@ -2,7 +2,8 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // Kotlin itself is built into AGP 9 (built-in Kotlin); the Compose compiler
+    // plugin still pins the Kotlin toolchain version (see libs.versions.toml).
     alias(libs.plugins.compose.compiler)
 }
 
@@ -15,7 +16,11 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.cressu.screendock"
-    compileSdk = 36
+    compileSdk {
+        // Compose 1.13 / core 1.19 require compiling against API 37.1+; 37.2 is
+        // the newest platform we have installed.
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.cressu.screendock"
@@ -87,9 +92,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // With built-in Kotlin, kotlin.compilerOptions.jvmTarget defaults to
+    // compileOptions.targetCompatibility (17), so no kotlinOptions block is needed.
 
     buildFeatures {
         compose = true

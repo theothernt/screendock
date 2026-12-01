@@ -136,8 +136,17 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.cressu.screendock/.ui.MainActivity
 adb logcat -s AirplayNative AirplayMainActivity AirPlayService
 ```
-minSdk 24 · targetSdk 36 · AGP 8.9.1 · ABIs arm64-v8a/armeabi-v7a/x86_64 · NDK 27.0.12077973 · CMake 3.22.1.
+**Any** JDK 17 works for `JAVA_HOME` (this machine has Corretto 17 at
+`~/Library/Java/JavaVirtualMachines/corretto-17.0.15/Contents/Home`; the brew `openjdk@17` path above does not exist there).
+minSdk 24 · targetSdk 36 · compileSdk 37.2 · AGP 9.5.3 · Gradle 9.9.3 · Kotlin 2.4.21 · ABIs arm64-v8a/armeabi-v7a/x86_64 · NDK 27.0.12077973 · CMake 3.22.1.
 First build downloads+compiles OpenSSL (~2–3 min/ABI).
+
+Toolchain notes (AGP 9.5):
+- AGP 9 has **built-in Kotlin**: `org.jetbrains.kotlin.android` must NOT be applied (it fails the build).
+  There is no `kotlinOptions {}` block either — `jvmTarget` defaults to `compileOptions.targetCompatibility`.
+  The KGP version is pinned by the `org.jetbrains.kotlin.plugin.compose` plugin version (`kotlin` in the catalog).
+- Compose 1.13 / core 1.19 require `compileSdk` ≥ 37.1, so `compileSdk` uses the AGP 9 `compileSdk { version = release(37) { minorApiLevel = 2 } }` block (targetSdk stays 36 until Play requires otherwise).
+- `gradle.properties` `org.gradle.tooling.parallel=true` is for Gradle ≥ 9.4.
 
 ## Website upkeep (screendock.cressu.com) — do these, don't just read them
 Source: `cloudflare-worker/` (static pages in `public/`, worker in `src/worker.js`). Deploy: `cd cloudflare-worker && npx wrangler@4 deploy` (needs `wrangler login`).
@@ -302,3 +311,7 @@ Source: `cloudflare-worker/` (static pages in `public/`, worker in `src/worker.j
   - Audio: AAC decoder fallback across all MediaCodecList decoders (`AudioDecoderSelector`, idea of #45, no ffmpeg); audio focus while a session plays (#69, `AudioFocusController`); "Sync sender volume" setting (default ON).
   - Discovery: on Android 7.x (SDK ≤ 25) the RFC 6762 responder (`UsbMdnsAdvertiser.forLegacyWifi()`) also runs on wlan* (yields if the system mdnsd already owns the names) — speculative fix for the Casper VIA_S10 "not visible" report; NsdManager registration failures now logged with code + TXT size (tag AirplayNsd).
   - German app UI (`values-de/`). Lint is now clean (PiP calls got explicit API 26 guards).
+- 2026-12-01 (build toolchain upgrade — no app/release changes, versionCode stays 18): AGP 8.9.1 → **9.5.3**, Gradle wrapper 8.11.1 → **9.9.3**, Kotlin 2.0.21 → **2.4.21**, compileSdk 36 → **37.2** (targetSdk unchanged 36; minSdk 24). Libraries to latest stable: compose-bom 2024.12.01 → 2026.11.01 (Compose 1.13), media3 1.6.1 → 1.11.1, core-ktx 1.13.1 → 1.19.1, lifecycle 2.8.7 → 2.11.1, activity-compose 1.10.1 → 1.13.0, datastore 1.1.1 → 1.3.0, fragment 1.8.5 → 1.9.1, core-splashscreen 1.0.1 → 1.2.0, billing-ktx 8.0.0 → 9.1.0, androidx.test junit 1.2.1 → 1.3.0, espresso 3.6.1 → 3.7.0 (play-review-ktx already latest). junit stays 4.13.2.
+  - Migration work: dropped the `org.jetbrains.kotlin.android` plugin + its `kotlinOptions {}` block (AGP 9 built-in Kotlin — applying KGP now fails the build); compileSdk moved to the `compileSdk { version = release(37) { minorApiLevel = 2 } }` block because Compose 1.13/core 1.19 refuse to be consumed by a 36-compileSdk consumer. The earlier WIP bumps (AGP 8.13.2 / Gradle 8.13 / `org.gradle.tooling.parallel`) were folded in.
+  - Verified: `assembleDebug` + `assembleRelease` (R8 minify/shrink) green, **220 unit tests pass**, lintVitalRelease clean. Emulator (Pixel_9a, API 36) smoke test of BOTH the debug APK and the release APK signed with the debug key: `nativeSelfTest: OK`, server bound, advertising — so AGP 9's stricter R8 defaults (`android.r8.strictFullModeForKeepRules`, optimized resource shrinking) did not break the JNI keep rules. Not validated on real Apple senders or hardware (nothing functional changed).
+  - Machine fix: `~/Library/Android/sdk/ndk/27.0.12077973` was a broken half-install (no `source.properties` → `CXX1101`); reinstalled via `sdkmanager "ndk;27.0.12077973"`. NDK stays at 27 (AGP 9 would default to 28.2).

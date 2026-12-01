@@ -329,7 +329,7 @@ emission).
 
 - **NDK:** 27.0.12077973 (installed). **CMake:** 3.22.1 (installed).
 - **ABIs (NFR-5):** `arm64-v8a`, `armeabi-v7a`, `x86_64`.
-- **`minSdk` 24**, `compileSdk` latest (35), `targetSdk` latest.
+- **`minSdk` 24**, `compileSdk` 37.2, `targetSdk` 36 (AGP 9.5, Gradle 9.9.3, Kotlin 2.4.21 — see AGENTS.md build notes).
 - **Single `.so`** `libairplay_native.so` from: UxPlay `lib/*.c` (minus
   `dnssd.c`) + `android_dnssd_shim.c` + `android_raop_callbacks.c` +
   `native_bridge.cpp` + ALAC sources, linking static `playfair`, `llhttp`,
