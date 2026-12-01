@@ -2,8 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    // Kotlin itself is built into AGP 9 (built-in Kotlin); the Compose compiler
-    // plugin still pins the Kotlin toolchain version (see libs.versions.toml).
     alias(libs.plugins.compose.compiler)
 }
 
@@ -17,8 +15,6 @@ val keystoreProperties = Properties().apply {
 android {
     namespace = "com.cressu.screendock"
     compileSdk {
-        // Compose 1.13 / core 1.19 require compiling against API 37.1+; 37.2 is
-        // the newest platform we have installed.
         version = release(37) { minorApiLevel = 2 }
     }
 
@@ -71,12 +67,6 @@ android {
             ndk { abiFilters += "x86_64" }
         }
         release {
-            // AGP 9.3+ optimization DSL (replaces isMinifyEnabled /
-            // isShrinkResources / proguardFiles): `enable` turns on R8 code
-            // shrinking AND optimized resource shrinking, and the platform
-            // default keep rules (the proguard-android-optimize.txt set) are
-            // included automatically. App-specific rules live in
-            // src/main/keepRules/*.keep — see src/main/keepRules/screendock.keep.
             optimization {
                 enable = true
             }
@@ -91,12 +81,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
-
-    // With built-in Kotlin, kotlin.compilerOptions.jvmTarget defaults to
-    // compileOptions.targetCompatibility (17), so no kotlinOptions block is needed.
 
     buildFeatures {
         compose = true
