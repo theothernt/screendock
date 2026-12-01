@@ -71,12 +71,15 @@ android {
             ndk { abiFilters += "x86_64" }
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // AGP 9.3+ optimization DSL (replaces isMinifyEnabled /
+            // isShrinkResources / proguardFiles): `enable` turns on R8 code
+            // shrinking AND optimized resource shrinking, and the platform
+            // default keep rules (the proguard-android-optimize.txt set) are
+            // included automatically. App-specific rules live in
+            // src/main/keepRules/*.keep — see src/main/keepRules/screendock.keep.
+            optimization {
+                enable = true
+            }
             // Native symbols are NOT embedded (they'd push the AAB past browser upload
             // limits); upload app/build/outputs/native-debug-symbols/release/*.zip to
             // Play Console → App bundle explorer for symbolication instead.

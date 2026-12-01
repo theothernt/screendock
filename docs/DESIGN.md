@@ -75,9 +75,9 @@ Airplay/                                   # repo root (Gradle project)
 ├── README.md
 └── app/
     ├── build.gradle.kts
-    ├── proguard-rules.pro
     └── src/
         ├── main/
+        │   ├── keepRules/screendock.keep   # R8 keep rules (AGP 9.3+ .keep source set)
         │   ├── AndroidManifest.xml
         │   ├── cpp/                        # ===== NATIVE LAYER =====
         │   │   ├── CMakeLists.txt

@@ -1,4 +1,9 @@
-# ScreenDock R8 rules.
+# ScreenDock R8 keep rules.
+#
+# Lives in app/src/main/keepRules/ (AGP 9.3+ optimization DSL): every file with
+# the .keep suffix in this source set is fed to R8 automatically — there is no
+# proguardFiles() list in build.gradle.kts any more.
+#
 # Native code (android_raop_callbacks.c) resolves callback methods BY NAME via
 # GetMethodID, and the JNI exports are bound by mangled name — R8 cannot see
 # either, so everything the native side touches must be kept verbatim.
